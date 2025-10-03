@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>比次星耀科技-卡密验证</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                        dark: '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+            .zc {
+            color: blue;
+            text-decoration: underline;
+            font-weight: bold;
+            }
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4 font-sans">
+    <div class="w-full max-w-md">
+        <!-- 验证卡片 -->
+        <div class="bg-white rounded-2xl p-8 card-shadow transform transition-all duration-300 hover:scale-[1.01]">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+                    <i class="fa fa-key text-2xl"></i>
+                </div>
+                <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark">卡密验证</h2>
+                <p class="text-gray-500 mt-2">请输入您的用户名和卡密进行验证</p>
+            </div>
+            
+            <!-- 验证表单 -->
+            <form id="verifyForm" class="space-y-5">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa fa-user"></i>
+                        </div>
+                        <input type="text" id="username" name="username" 
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus transition-all"
+                            placeholder="请输入用户名" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="cardKey" class="block text-sm font-medium text-gray-700 mb-1">卡密</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa fa-shield"></i>
+                        </div>
+                        <input type="text" id="cardKey" name="cardKey" 
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus transition-all"
+                            placeholder="请输入卡密" required>
+                    </div>
+                </div>
+                
+                <button type="submit" id="verifyBtn" 
+                    class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center">
+                    <span>验证</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+            
+            <!-- 状态提示 -->
+            <div id="statusMessage" class="mt-5 hidden"></div>
+            
+            <!-- 加载指示器 -->
+            <div id="loader" class="mt-5 hidden flex justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+        </div>
+        
+        <p class="text-center text-gray-500 text-sm mt-6">
+            ©2025 比次星耀，保留所有权利
+        </p>
+     <a href="zh.html" class="">找回账号</a>
+    </div>
+
+    <script>
+        const CONFIG = {
+            CARD_KEY_FILE: 'card_keys.txt',
+            // 验证成功后跳转的页面
+            SUCCESS_PAGE: 'vip.html'
+        };
+        
+        // 存储从文件加载的卡密数据
+        let cardKeyData = new Map();
+        
+        // DOM 元素
+        const verifyForm = document.getElementById('verifyForm');
+        const usernameInput = document.getElementById('username');
+        const cardKeyInput = document.getElementById('cardKey');
+        const statusMessage = document.getElementById('statusMessage');
+        const loader = document.getElementById('loader');
+        const verifyBtn = document.getElementById('verifyBtn');
+        
+        // 初始化：加载卡密数据
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCardKeyData();
+        });
+        
+        // 从TXT文件加载卡密数据
+        function loadCardKeyData() {
+            showLoader(true);
+            showMessage('正在加载验证数据...', 'info');
+            
+            fetch(CONFIG.CARD_KEY_FILE)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('无法加载卡密文件，请检查文件路径是否正确');
+                    }
+                    return response.text();
+                })
+                .then(text => {
+                    // 解析TXT文件，格式应为：用户名:卡密 (每行一个)
+                    const lines = text.split('\n');
+                    lines.forEach(line => {
+                        const trimmedLine = line.trim();
+                        if (trimmedLine && trimmedLine.includes(':')) {
+                            const [username, cardKey] = trimmedLine.split(':', 2).map(item => item.trim());
+                            if (username && cardKey) {
+                                cardKeyData.set(username.toLowerCase(), cardKey);
+                            }
+                        }
+                    });
+                    
+                    showLoader(false);
+                    if (cardKeyData.size > 0) {
+                        showMessage(`已加载 ${cardKeyData.size} 条验证数据，准备就绪`, 'success', 3000);
+                    } else {
+                        showMessage('未加载到任何验证数据，请检查文件格式', 'error');
+                    }
+                })
+                .catch(error => {
+                    showLoader(false);
+                    showMessage(error.message, 'error');
+                    console.error('加载卡密数据失败:', error);
+                });
+        }
+        
+        // 表单提交处理
+        verifyForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim().toLowerCase();
+            const cardKey = cardKeyInput.value.trim();
+            
+            // 简单验证
+            if (!username || !cardKey) {
+                showMessage('请输入用户名和卡密', 'error');
+                return;
+            }
+            
+            // 验证卡密
+            verifyCardKey(username, cardKey);
+        });
+        
+        // 验证卡密
+        function verifyCardKey(username, cardKey) {
+            showLoader(true);
+            showMessage('正在验证...', 'info');
+            verifyBtn.disabled = true;
+            
+            // 模拟验证延迟，增强用户体验
+            setTimeout(() => {
+                if (cardKeyData.has(username) && cardKeyData.get(username) === cardKey) {
+                    // 验证成功，跳转到指定页面
+                    showMessage('验证成功，正在跳转...', 'success');
+                    setTimeout(() => {
+                        window.location.href = CONFIG.SUCCESS_PAGE;
+                    }, 1000);
+                } else {
+                    // 验证失败
+                    showMessage('用户名或卡密不正确，请重新输入', 'error');
+                    verifyBtn.disabled = false;
+                    showLoader(false);
+                }
+            }, 800);
+        }
+        
+        // 显示状态消息
+        function showMessage(text, type, autoHide = 0) {
+            statusMessage.textContent = text;
+            statusMessage.className = 'mt-5 p-3 rounded-lg font-medium';
+            
+            switch(type) {
+                case 'success':
+                    statusMessage.classList.add('bg-green-50', 'text-secondary', 'border', 'border-green-200');
+                    break;
+                case 'error':
+                    statusMessage.classList.add('bg-red-50', 'text-danger', 'border', 'border-red-200');
+                    break;
+                case 'info':
+                default:
+                    statusMessage.classList.add('bg-blue-50', 'text-primary', 'border', 'border-blue-200');
+            }
+            
+            statusMessage.classList.remove('hidden');
+            
+            // 自动隐藏消息
+            if (autoHide > 0) {
+                setTimeout(() => {
+                    statusMessage.classList.add('hidden');
+                }, autoHide);
+            }
+        }
+        
+        // 显示/隐藏加载指示器
+        function showLoader(show) {
+            if (show) {
+                loader.classList.remove('hidden');
+                statusMessage.classList.add('hidden');
+            } else {
+                loader.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找回账号</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置，保持与验证页面一致的风格 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                        dark: '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4 font-sans">
+    <div class="w-full max-w-md">
+        <!-- 找回账号卡片 -->
+        <div class="bg-white rounded-2xl p-8 card-shadow transform transition-all duration-300 hover:scale-[1.01]">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+                    <i class="fa fa-user-circle text-2xl"></i>
+                </div>
+                <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark">找回账号</h2>
+            </div>
+            
+            <!-- 联系提示信息 -->
+            <div class="text-center py-6">
+                <p class="text-gray-700 text-lg mb-4">
+                    如需找回账号，请联系
+                </p>
+                <p class="text-primary text-xl font-semibold mb-6">
+                    QQ：3778559696
+                </p>
+                <p class="text-gray-500 text-sm">
+                    我们的工作人员将协助您完成账号找回流程
+                </p>
+            </div>
+            
+            <!-- 返回按钮 -->
+            <div class="mt-4">
+                <a href="index.html" 
+                   class="block w-full text-center bg-gray-100 hover:bg-gray-200 text-dark font-medium py-3 px-4 rounded-lg transition-all duration-300">
+                    <i class="fa fa-arrow-left mr-2"></i>返回首页
+                </a>
+            </div>
+        </div>
+        
+        <p class="text-center text-gray-500 text-sm mt-6">
+            &copy; 2025 比次星耀，版权所有
+        </p>
+    </div>
+</body>
+</html>
+    
